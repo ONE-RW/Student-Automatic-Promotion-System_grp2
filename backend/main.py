@@ -116,10 +116,14 @@ class ReviewBody(BaseModel):
 
 class UserBody(BaseModel):
     username: str
-    password: str = Field(min_length=12)
+    password: str = Field(min_length=6, max_length=128)
     role: str
     department: str | None = None
     student_id: int | None = None
+
+
+class PasswordBody(BaseModel):
+    password: str = Field(min_length=6, max_length=128)
 
 
 class BatchPredictionBody(BaseModel):
@@ -162,7 +166,8 @@ def login(body: LoginBody, request: Request, response: Response, db: Session = D
     request.session["csrf"] = secrets.token_urlsafe(32)
     audit(db, user, "LOGIN", "user", user.id, {})
     db.commit()
-    return {"id": user.id, "username": user.username, "role": user.role, "csrf_token": request.session["csrf"]}
+    return {"id": user.id, "username": user.username, "role": user.role,
+            "department": user.department, "csrf_token": request.session["csrf"]}
 
 
 @app.post("/api/auth/logout")
@@ -221,6 +226,19 @@ def set_user_active(user_id: int, active: bool, request: Request, db: Session = 
     audit(db, admin, "USER_ACTIVATED" if active else "USER_DEACTIVATED", "user", target.id, {})
     db.commit()
     return {"id": target.id, "active": target.active}
+
+
+@app.patch("/api/admin/users/{user_id}/password")
+def change_user_password(user_id: int, body: PasswordBody, request: Request,
+                         db: Session = Depends(get_db), admin: User = Depends(require("ADMIN"))):
+    csrf(request)
+    target = db.get(User, user_id)
+    if not target:
+        raise HTTPException(404, "User account not found")
+    target.password_hash = _digest(body.password)
+    audit(db, admin, "USER_PASSWORD_CHANGED", "user", target.id, {})
+    db.commit()
+    return {"id": target.id, "status": "updated", "message": "Password updated successfully."}
 
 
 @app.get("/api/departments")
