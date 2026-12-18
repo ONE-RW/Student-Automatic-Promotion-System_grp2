@@ -1,0 +1,93 @@
+CREATE DATABASE IF NOT EXISTS student_promotion_deployment CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE student_promotion_deployment;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(80) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('ADMIN','REGISTRAR','HOD','LECTURER','STUDENT') NOT NULL,
+  department VARCHAR(100),
+  student_id BIGINT,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS students (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  student_number VARCHAR(40) NOT NULL UNIQUE,
+  full_name VARCHAR(160) NOT NULL,
+  programme VARCHAR(100) NOT NULL,
+  department VARCHAR(100) NOT NULL,
+  level SMALLINT NOT NULL,
+  academic_year VARCHAR(20) NOT NULL,
+  semester_1_avg DECIMAL(5,2), semester_2_avg DECIMAL(5,2), attendance DECIMAL(5,2),
+  active BOOLEAN NOT NULL DEFAULT TRUE
+);
+CREATE TABLE IF NOT EXISTS modules (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  code VARCHAR(30) NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  programme VARCHAR(100) NOT NULL DEFAULT 'ALL',
+  department VARCHAR(100) NOT NULL,
+  credits DECIMAL(5,2) NOT NULL CHECK (credits > 0),
+  level SMALLINT NOT NULL,
+  academic_year VARCHAR(20) NOT NULL,
+  lecturer_user_id BIGINT NOT NULL,
+  compulsory BOOLEAN NOT NULL DEFAULT TRUE,
+  UNIQUE KEY uq_module_year (code, academic_year),
+  FOREIGN KEY (lecturer_user_id) REFERENCES users(id)
+);
+ALTER TABLE users ADD CONSTRAINT fk_user_student FOREIGN KEY (student_id) REFERENCES students(id);
+CREATE TABLE IF NOT EXISTS enrollments (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  student_id BIGINT NOT NULL,
+  module_id BIGINT NOT NULL,
+  registered_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_enrollment (student_id, module_id),
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (module_id) REFERENCES modules(id)
+);
+CREATE TABLE IF NOT EXISTS results (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  enrollment_id BIGINT NOT NULL UNIQUE,
+  cat_score DECIMAL(5,2) CHECK (cat_score BETWEEN 0 AND 40),
+  sa_score DECIMAL(5,2) CHECK (sa_score BETWEEN 0 AND 60),
+  status ENUM('DRAFT','SUBMITTED','RETURNED','FORWARDED') NOT NULL DEFAULT 'DRAFT',
+  entered_by BIGINT NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (enrollment_id) REFERENCES enrollments(id),
+  FOREIGN KEY (entered_by) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS reviews (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  result_id BIGINT NOT NULL,
+  actor_user_id BIGINT NOT NULL,
+  stage ENUM('HOD','REGISTRAR','ADMIN') NOT NULL,
+  action ENUM('FORWARD','RETURN','CONFIRM','APPROVE','PUBLISH') NOT NULL,
+  reason TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (result_id) REFERENCES results(id),
+  FOREIGN KEY (actor_user_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS predictions (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  student_id BIGINT NOT NULL,
+  input_hash CHAR(64) NOT NULL,
+  model_version VARCHAR(80) NOT NULL,
+  outcome ENUM('PROMOTED','REPEAT','REVIEW') NOT NULL,
+  scores JSON NOT NULL,
+  status ENUM('CURRENT','STALE','CONFIRMED','PUBLISHED','RETURNED') NOT NULL DEFAULT 'CURRENT',
+  created_by BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (student_id) REFERENCES students(id),
+  FOREIGN KEY (created_by) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  actor_user_id BIGINT,
+  action VARCHAR(100) NOT NULL,
+  entity_type VARCHAR(80) NOT NULL,
+  entity_id BIGINT,
+  details JSON NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (actor_user_id) REFERENCES users(id)
+);

@@ -1,0 +1,1 @@
+Open `student_promotion_pipeline.ipynb` with the VS Code Jupyter extension and select the project virtual environment. Run cells only after importing the supplied SQL into the training database and configuring `.env`.

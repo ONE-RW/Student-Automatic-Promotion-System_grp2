@@ -1,0 +1,1 @@
+Record the data-quality decisions, feature schema, model comparison and untouched holdout metrics from `models/metadata.json`. Add screenshots for every role transition using synthetic data only; do not claim model results until the notebook has executed successfully.

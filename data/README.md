@@ -1,0 +1,1 @@
+Generated data products belong here. The supplied SQL dataset remains the immutable training source; import it into `student_promotion_lo2_lab` separately. `backend.train_model` writes cleaned, quarantined, and quality-report outputs here after a successful run.

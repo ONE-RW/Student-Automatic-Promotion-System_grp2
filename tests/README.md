@@ -1,0 +1,1 @@
+Workflow and security acceptance cases to automate: unauthenticated access, role boundaries, CSRF, CAT/SA limits, module assignment and department ownership, duplicate registration, draft submission and locking, HoD forwarding, missing-input NOT_SCORED, model unavailable, registrar-before-admin approval, stale prediction after mark updates, and student privacy before publication.

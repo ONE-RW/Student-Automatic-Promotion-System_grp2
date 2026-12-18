@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "algorithm": "random_forest",
+  "features": [
+    "level",
+    "semester_1_avg",
+    "semester_2_avg",
+    "annual_avg",
+    "registered_modules",
+    "passed_modules",
+    "failed_modules",
+    "registered_credits",
+    "earned_credits",
+    "attendance",
+    "core_modules_failed",
+    "reassessment_modules",
+    "previous_repeats",
+    "pass_rate",
+    "credit_completion_rate",
+    "semester_change",
+    "programme"
+  ],
+  "date": "2026-12-17",
+  "metrics": {
+    "accuracy": 0.9775280898876404,
+    "macro_f1": 0.9125,
+    "balanced_accuracy": 0.9125,
+    "confusion_matrix": [
+      [
+        79,
+        1,
+        0
+      ],
+      [
+        1,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        5
+      ]
+    ],
+    "classes": [
+      "PROMOTED",
+      "REPEAT",
+      "REVIEW"
+    ],
+    "class_report": {
+      "PROMOTED": {
+        "precision": 0.9875,
+        "recall": 0.9875,
+        "f1-score": 0.9875,
+        "support": 80.0
+      },
+      "REPEAT": {
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1-score": 0.75,
+        "support": 4.0
+      },
+      "REVIEW": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 5.0
+      },
+      "accuracy": 0.9775280898876404,
+      "macro avg": {
+        "precision": 0.9125,
+        "recall": 0.9125,
+        "f1-score": 0.9125,
+        "support": 89.0
+      },
+      "weighted avg": {
+        "precision": 0.9775280898876404,
+        "recall": 0.9775280898876404,
+        "f1-score": 0.9775280898876404,
+        "support": 89.0
+      }
+    }
+  },
+  "comparison": [
+    {
+      "model": "logistic_regression",
+      "cv_macro_f1": 0.6587994951066847,
+      "best_params": {
+        "model__C": 0.1
+      }
+    },
+    {
+      "model": "random_forest",
+      "cv_macro_f1": 0.9590628578067352,
+      "best_params": {
+        "model__max_depth": 4,
+        "model__min_samples_leaf": 1
+      }
+    },
+    {
+      "model": "extra_trees",
+      "cv_macro_f1": 0.9590628578067352,
+      "best_params": {
+        "model__max_depth": 4,
+        "model__min_samples_leaf": 1
+      }
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "cv_macro_f1": 0.7249063981900803,
+      "best_params": {
+        "model__learning_rate": 0.1,
+        "model__max_leaf_nodes": 15
+      }
+    }
+  ]
+}

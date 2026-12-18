@@ -1,0 +1,43 @@
+{
+  "raw_rows": 364,
+  "eligible_rows": 354,
+  "quarantined_rows": 7,
+  "missing_by_column": {
+    "raw_id": 0,
+    "student_id": 1,
+    "student_name": 0,
+    "academic_year": 0,
+    "programme": 0,
+    "level": 3,
+    "age": 0,
+    "gender": 0,
+    "admission_date": 0,
+    "semester_1_avg": 2,
+    "semester_2_avg": 10,
+    "annual_avg": 4,
+    "registered_modules": 0,
+    "passed_modules": 0,
+    "failed_modules": 0,
+    "registered_credits": 1,
+    "earned_credits": 0,
+    "attendance": 10,
+    "core_modules_failed": 0,
+    "reassessment_modules": 1,
+    "previous_repeats": 1,
+    "fees_balance_rwf": 0,
+    "promotion_decision": 0,
+    "decision_recorded_at": 0,
+    "source_system": 1,
+    "ingestion_batch": 0,
+    "notes": 0,
+    "pass_rate": 1,
+    "credit_completion_rate": 1,
+    "semester_change": 12,
+    "quarantine_reason": 0
+  },
+  "class_counts": {
+    "PROMOTED": 296,
+    "REVIEW": 33,
+    "REPEAT": 25
+  }
+}
