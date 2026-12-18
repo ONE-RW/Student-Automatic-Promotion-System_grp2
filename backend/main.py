@@ -424,7 +424,9 @@ def hod_review(enrollment_id: int, body: ReviewBody, request: Request, db: Sessi
 
 
 def complete_student_record(db: Session, student: Student):
-    missing = [name for name in ("semester_1_avg", "semester_2_avg", "attendance") if getattr(student, name) is None]
+    # These summary fields are optional at scoring time: the trained pipeline
+    # has a fitted median imputer and records a warning when it must use it.
+    missing = []
     enrolled_modules = db.scalars(select(Module).join(Enrollment, Enrollment.module_id == Module.id)
                                   .where(Enrollment.student_id == student.id)).all()
     compulsory = db.scalars(select(Module).where(Module.department == student.department, Module.level == student.level,
@@ -453,17 +455,28 @@ def complete_student_record(db: Session, student: Student):
                          if m.compulsory and float(r.cat_score + r.sa_score) >= 50)
     if registered_modules == 0 or registered_credits <= 0:
         raise HTTPException(422, {"status": "NOT_SCORED", "reason": "positive module registrations and credits are required"})
-    return {"level": student.level, "semester_1_avg": float(student.semester_1_avg),
-            "semester_2_avg": float(student.semester_2_avg), "annual_avg": (float(student.semester_1_avg) + float(student.semester_2_avg)) / 2,
+    semester_1_avg = float(student.semester_1_avg) if student.semester_1_avg is not None else None
+    semester_2_avg = float(student.semester_2_avg) if student.semester_2_avg is not None else None
+    annual_avg = (semester_1_avg + semester_2_avg) / 2 if semester_1_avg is not None and semester_2_avg is not None else None
+    return {"level": student.level, "semester_1_avg": semester_1_avg,
+            "semester_2_avg": semester_2_avg, "annual_avg": annual_avg,
             "registered_modules": registered_modules, "passed_modules": passed_modules,
             "failed_modules": sum(v < 50 for v in mark_values), "registered_credits": sum(float(m.credits) for m in enrolled_modules),
             "earned_credits": earned_credits,
-            "attendance": float(student.attendance), "core_modules_failed": sum(v < 50 for v in mark_values),
+            "attendance": float(student.attendance) if student.attendance is not None else None,
+            "core_modules_failed": sum(v < 50 for v in mark_values),
             "reassessment_modules": sum(v < 50 for v in mark_values), "previous_repeats": 0,
             "pass_rate": passed_modules / registered_modules,
             "credit_completion_rate": earned_credits / registered_credits,
-            "semester_change": float(student.semester_2_avg) - float(student.semester_1_avg),
+            "semester_change": semester_2_avg - semester_1_avg if semester_1_avg is not None and semester_2_avg is not None else None,
             "programme": student.programme}
+
+
+def prediction_warnings(features: dict):
+    labels = {"semester_1_avg": "Semester 1 average", "semester_2_avg": "Semester 2 average",
+              "attendance": "Attendance"}
+    missing = [label for field, label in labels.items() if features.get(field) is None]
+    return ["Model imputation was used for missing: " + ", ".join(missing) + "."] if missing else []
 
 
 def predict_features(pipeline, features: dict):
@@ -508,15 +521,19 @@ def run_prediction(student_id: int, request: Request, db: Session = Depends(get_
     except Exception as exc:
         raise HTTPException(503, f"Model artifact or feature schema is invalid: {exc}") from exc
     snapshot = json.dumps(features, sort_keys=True)
+    warnings = prediction_warnings(features)
     record = Prediction(student_id=student.id, input_hash=hashlib.sha256(snapshot.encode()).hexdigest(),
                         model_version=str(getattr(pipeline, "model_version", "trained-pipeline")), outcome=prediction,
                         scores=json.dumps(scores), status="CURRENT", created_by=actor.id)
     db.add(record)
     db.flush()
-    audit(db, actor, "PREDICTION_CREATED", "prediction", record.id, {"student_id": student.id, "model_output_advisory": True})
+    audit(db, actor, "PREDICTION_CREATED", "prediction", record.id,
+          {"student_id": student.id, "model_output_advisory": True, "data_quality_warnings": warnings})
     db.commit()
     return {"id": record.id, "outcome": prediction, "scores": scores, "status": "CURRENT",
-            "action": "Registrar verification required; prediction is advisory and not an academic decision."}
+            "warnings": warnings,
+            "message": ("Prediction created. " + " ".join(warnings) if warnings else
+                        "Prediction created; registrar verification is required before it becomes an academic decision.")}
 
 
 @app.post("/api/predictions/batch/run")
@@ -544,6 +561,7 @@ def run_batch_predictions(body: BatchPredictionBody, request: Request, db: Sessi
             detail = exc.detail.get("reason", str(exc.detail)) if isinstance(exc.detail, dict) else str(exc.detail)
             results.append({"student_id": student_id, "status": "NOT_SCORED", "reason": detail})
             continue
+        warnings = prediction_warnings(features)
         snapshot = json.dumps(features, sort_keys=True)
         prediction = Prediction(student_id=student.id, input_hash=hashlib.sha256(snapshot.encode()).hexdigest(),
             model_version=str(getattr(pipeline, "model_version", "trained-pipeline")), outcome=predicted,
@@ -551,12 +569,13 @@ def run_batch_predictions(body: BatchPredictionBody, request: Request, db: Sessi
         db.add(prediction)
         db.flush()
         audit(db, actor, "BATCH_PREDICTION_CREATED", "prediction", prediction.id,
-              {"student_id": student.id, "model_output_advisory": True})
+              {"student_id": student.id, "model_output_advisory": True, "data_quality_warnings": warnings})
         results.append({"student_id": student.id, "prediction_id": prediction.id, "status": "SCORED",
-                        "outcome": predicted, "scores": scores})
+                        "outcome": predicted, "scores": scores, "warnings": warnings})
     db.commit()
     return {"results": results, "scored": sum(row["status"] == "SCORED" for row in results),
-            "not_scored": sum(row["status"] == "NOT_SCORED" for row in results)}
+            "not_scored": sum(row["status"] == "NOT_SCORED" for row in results),
+            "imputed": sum(bool(row.get("warnings")) for row in results if row["status"] == "SCORED")}
 
 
 @app.post("/api/predictions/{prediction_id}/registrar-review")

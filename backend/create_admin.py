@@ -9,9 +9,9 @@ from .models import User
 
 def main():
     username = input("Initial administrator username: ").strip()
-    password = getpass.getpass("Password (12+ characters): ")
-    if len(password) < 12:
-        raise SystemExit("Password must be at least 12 characters")
+    password = getpass.getpass("Password (6+ characters): ")
+    if len(password) < 6:
+        raise SystemExit("Password must be at least 6 characters")
     with SessionLocal() as db:
         if db.scalar(select(User).where(User.role == "ADMIN")):
             raise SystemExit("An administrator already exists")

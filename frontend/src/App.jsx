@@ -24,7 +24,7 @@ export default function App() {
   }
   async function refresh() { try { setData(await api('/dashboard')); } catch (error) { setMessage(error.message); } }
   async function runAction(path, body = {}, method = 'POST') {
-    try { const result = await api(path, { method, body: JSON.stringify(body) }); setMessage(result.message || (result.scored!==undefined?`Batch finished: ${result.scored} scored, ${result.not_scored} not scored.`:result.action || result.status || 'Saved.')); await refresh(); return result; }
+    try { const result = await api(path, { method, body: JSON.stringify(body) }); setMessage(result.message || (result.scored!==undefined?`Batch finished: ${result.scored} scored, ${result.not_scored} not scored${result.imputed?`; ${result.imputed} used model imputation`:''}.`:result.action || result.status || 'Saved.')); await refresh(); return result; }
     catch (error) { setMessage(error.message); }
   }
   useEffect(() => { (async () => { try { const token = await fetch(API + '/auth/csrf', { credentials: 'include' }).then(response => response.json()); setCsrf(token.csrf_token); const response = await fetch(API + '/auth/me', { credentials: 'include' }); if (response.ok) { setUser(await response.json()); setData(await api('/dashboard')); } } catch { } })(); }, []);
