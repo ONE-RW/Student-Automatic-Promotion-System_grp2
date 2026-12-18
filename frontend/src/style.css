@@ -11,3 +11,39 @@
 /* Clearer student results grid */
 .student-portal .table-scroll{margin:8px 2px 0;overflow-x:auto;border:1px solid #ececf3;border-radius:10px;background:#fff}.student-portal table{width:100%;min-width:760px;table-layout:fixed;border-collapse:separate;border-spacing:0;margin:0}.student-portal th{height:48px;padding:0 16px;background:#f7f7fb;color:#77798e;font-size:10px;letter-spacing:.65px;font-weight:700;text-align:center;border-bottom:1px solid #e9eaf1}.student-portal th:first-child,.student-portal td:first-child{text-align:left;width:31%;padding-left:22px}.student-portal th:nth-child(2),.student-portal th:nth-child(3){width:12%}.student-portal th:nth-child(4){width:14%}.student-portal th:nth-child(5){width:17%}.student-portal th:nth-child(6){width:14%}.student-portal td{height:72px;padding:12px 16px;text-align:center;color:#45475e;font-size:13px;font-weight:500;border-top:0;border-bottom:1px solid #f0f0f5;white-space:normal}.student-portal tbody tr:last-child td{border-bottom:0}.student-portal tbody tr:hover{background:#fafaff}.student-portal td:first-child b{font-size:13px;color:#34364c}.student-portal .table-subtext{max-width:none;color:#888a9d;font-size:11px}.student-portal .workflow-badge{min-height:28px;padding:6px 12px;font-size:10px;letter-spacing:.15px}.result-total{color:#35364d;font-size:14px;font-weight:700}.decision-value{display:inline-flex;max-width:100%;align-items:center;justify-content:center;padding:7px 11px;border-radius:7px;font-size:11px;font-weight:700;white-space:normal}.decision-published{background:#edf8f3;color:#327f66}.decision-pending{background:#f3f2ff;color:#6662bd}
 @media(max-width:760px){.student-results-heading{padding:16px 14px 12px}.student-portal .table-scroll{margin-left:0;margin-right:0}.student-portal th:first-child,.student-portal td:first-child{padding-left:14px}.student-portal td{height:64px;padding:10px 12px;font-size:12px}}
+
+/* Role navigation uses a separate dark surface from the light workspace. */
+.sidebar{background:#17243b;border-right:1px solid #24344e;color:#e8edf6;box-shadow:5px 0 24px #18243b0b}
+.sidebar .brand{color:#f5f7fc}
+.sidebar .brand-dot{color:#58d4c2}
+.sidebar .brand-mark{background:#3eaeaa;box-shadow:0 5px 14px #3eaeaa45}
+.sidebar .workspace-label,.sidebar .nav-label{color:#91a0b8}
+.sidebar .campus-select{background:#202f49;border-color:#34435b;color:#e8edf6}
+.sidebar .campus-select>svg{color:#91a0b8}
+.sidebar .campus-avatar{background:#244e59;color:#75e0d0}
+.sidebar .campus-copy b,.sidebar .profile-copy b{color:#f0f3f9}
+.sidebar .campus-copy small,.sidebar .profile-copy small{color:#9cabc1}
+.sidebar .nav-item{color:#b5c0d1;transition:background .18s ease,color .18s ease,transform .18s ease;position:relative}
+.sidebar .nav-item:hover{background:#22334e;color:#fff}
+.sidebar .nav-item.active{background:#2a3c59;color:#83e3d5;font-weight:700;box-shadow:inset 3px 0 0 #59d1c2}
+.sidebar .nav-item.active svg{color:#83e3d5}
+.sidebar .sidebar-bottom{border-top:1px solid #34435b}
+.sidebar .avatar-dark{background:#244e59;color:#83e3d5}
+.sidebar .icon-button{color:#a9b6ca}
+.sidebar .icon-button:hover{color:#fff;background:#293a55}
+@media(max-width:760px){.sidebar{box-shadow:10px 0 34px #111b2d55}}
+
+.overview-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}.overview-cards .stat-card{height:118px}.overview-panel{overflow:hidden}.overview-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px}.overview-panel-heading h2{margin:0 0 4px;color:#303145;font:700 14px Manrope,sans-serif}.overview-panel-heading p{margin:0;color:#9293a3;font-size:11px}.overview-panel .table-scroll{border-top:1px solid #f0f0f5}.overview-panel table{min-width:600px}.overview-panel th{height:39px}.overview-panel td{height:58px}.overview-panel .empty-state{padding:26px 18px}
+@media(max-width:760px){.overview-cards{grid-template-columns:1fr;gap:9px}.overview-cards .stat-card{height:95px}.overview-panel-heading{align-items:flex-start;flex-direction:column;padding:16px}.overview-panel-heading .button{width:100%}.overview-panel .table-scroll{margin:0;border-radius:0}}
+
+/* Keep staff tables consistent and scrollable across all role dashboards. */
+.students-panel:not(.student-portal){overflow:hidden}
+.students-panel:not(.student-portal) .table-scroll,.overview-panel .table-scroll{max-width:100%;overflow-x:auto}
+.students-panel:not(.student-portal) table,.overview-panel table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;table-layout:auto}
+.students-panel:not(.student-portal) th,.overview-panel th{height:43px;padding:0 14px;background:#f7f7fb;color:#77798e;font-size:9px;letter-spacing:.6px;font-weight:700;border-bottom:1px solid #e9eaf1;white-space:nowrap}
+.students-panel:not(.student-portal) td,.overview-panel td{height:58px;padding:10px 14px;color:#55576b;font-size:11px;border-top:0;border-bottom:1px solid #f0f0f5;white-space:normal}
+.students-panel:not(.student-portal) tbody tr:last-child td,.overview-panel tbody tr:last-child td{border-bottom:0}
+.students-panel:not(.student-portal) tbody tr:hover,.overview-panel tbody tr:hover{background:#fafaff}
+.students-panel:not(.student-portal) td b,.overview-panel td b{color:#36384e;font-weight:600}
+.students-panel:not(.student-portal) .table-heading{padding:18px 20px}
+@media(max-width:760px){.students-panel:not(.student-portal) .table-scroll{margin:0;border-radius:0}.students-panel:not(.student-portal) .table-heading{padding:15px}}
